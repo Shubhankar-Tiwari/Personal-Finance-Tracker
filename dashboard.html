@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card p-3 mb-3">
+<h2>Welcome {{ user.username }}!</h2>
+<h4>Balance: ₹{{ user.balance }}</h4>
+</div>
+
+<div class="card p-3 mb-3">
+<h3>Add Transaction</h3>
+<form method="POST" class="row g-2">
+    <div class="col-md-4">
+        <select name="type" class="form-select" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <input type="number" name="amount" step="0.01" class="form-control" placeholder="Amount" required>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Add</button>
+    </div>
+</form>
+</div>
+
+<div class="card p-3 mb-3">
+<h3>Transaction History</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t.date }}</td>
+            <td>{{ t.type }}</td>
+            <td>₹{{ t.amount }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<div class="card p-3 mb-3">
+<h3>Income vs Expense Chart</h3>
+<canvas id="financeChart" height="150"></canvas>
+<script>
+const ctx = document.getElementById('financeChart').getContext('2d');
+const income = {{ transactions|selectattr('type','equalto','income')|map(attribute='amount')|list|sum }};
+const expense = {{ transactions|selectattr('type','equalto','expense')|map(attribute='amount')|list|sum }};
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Income', 'Expense'],
+        datasets: [{
+            label: 'Amount (₹)',
+            data: [income, expense],
+            backgroundColor: ['#28a745', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+</script>
+</div>
+
+{% endblock %}
